@@ -1,0 +1,4 @@
+ultralytics>=8,<9
+torch>=2.4,<3
+pillow>=10,<13
+torchvision

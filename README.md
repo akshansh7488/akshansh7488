@@ -1,67 +1,53 @@
-<h1 align="center">Hi 👋, I'm Akshanksh Vaksh</h1>
+# Akshanksh Vaksh | Project demos
 
-<p align="center">
-  <img src="https://readme-typing-svg.herokuapp.com?size=22&duration=3000&color=58A6FF&center=true&vCenter=true&width=650&lines=Third+Year+CSE+Student;DSA+Focused+Problem+Solver;Aspiring+Software+Engineer" />
-</p>
+Four portfolio reconstructions based on the résumé and available project descriptions. The browser demos run without API keys. The Python scripts are companion workflows for running local data preparation or training your own models.
 
----
+| Demo | What it runs |
+| --- | --- |
+| Retail sales and profitability | Generates 10,000 deterministic synthetic orders. Filters by year, region and product, calculates profitability, and exports the filtered data. |
+| LLM fine-tuning evaluation | Uses normalized token exact match and ROUGE-L F1 to compare baseline and adapter predictions, either from a CSV or with illustrative examples. |
+| Pothole detection and segmentation | Runs connected-component segmentation on thresholded pixels from an uploaded or sample road image. YOLOv8 and U-Net model training are separate workflows. |
+| Digital You | Speaks English or Hindi text with a compatible local voice and animates a fictional character. It plays silently when no voice is available. |
 
-## 🧠 About Me
+The original BI workbooks, model weights, training datasets and benchmark logs were unavailable for this reconstruction. The demo figures are derived from the included sample data or user-supplied inputs. The browser processes uploads and uses local voices for speech.
 
-- 🎓 Third-year **B.Tech Computer Science (CSE Core)
-- 💻 Strong focus on **Data Structures & Algorithms** with consistent daily practice
-- 🌐 Hands-on experience in **Web Development** using **HTML, CSS, JavaScript, React, and Node.js**
-- 🧠 Interested in **problem-solving, system thinking, and building scalable solutions**
-- 🔍 Actively preparing for **product-based company placements** and technical interviews
-- 🛠 Experienced with **C++, Java, JavaScript, SQL**, and modern development tools
-- 🚀 Built academic and personal projects including:
-  - **Smart Waste Management System (BinBot)** using C++ and Python
-  - **AI-based Fake News Detection System** using Machine Learning algorithms
-  - **Course-based Web Platform (BrainChain)** for online learning and performance tracking
-- 📈 Currently strengthening fundamentals in **DSA, Core CS subjects, and Full Stack Development**
-- 📂 Maintaining a **clean, structured GitHub** to document learning progress and coding consistency
-- 🎯 Career goal: Become a **Software Engineer** at a **product-based technology company**
+The team report describes Digital You as a Hinglish talking-avatar pipeline. This demo uses an illustrated character and browser text-to-speech. It omits chatbot generation, voice cloning and video rendering.
 
----
+## Run
 
-## 🛠 Tech Stack
-<p align="left">
-  <img src="https://skillicons.dev/icons?i=cpp,java,js,html,css,react,nodejs,git,github" />
-</p>
+Run from the repository root.
 
----
+```sh
+python3 -m http.server 8000 --directory dist
+```
 
+Open <http://127.0.0.1:8000>. This site has no build step.
 
----
+## Retail analytics
 
-## 🌊 Coding Activity
-<p align="center">
-  <img src="https://github-readme-activity-graph.vercel.app/graph?username=akshansh7488&theme=tokyo-night&hide_border=true" />
-</p>
+Export orders from the site, then run the standard-library Python loader. It validates required columns, normalizes types and dates, skips exact duplicates, and rejects conflicting records. SQLite exposes `category_kpis` and `discount_kpis`. Margin is weighted by net sales. Compare discount tiers as an association, since the sample is synthetic.
 
----
+```sh
+python3 retail/build.py retail-orders.csv retail.db
+```
 
-## 📈 GitHub Stats
-<p align="center">
-  <img width="48%" src="https://github-readme-stats.vercel.app/api?username=akshansh7488&show_icons=true&theme=tokyonight&hide_border=true" />
-  <img width="48%" src="https://github-readme-streak-stats.herokuapp.com/?user=akshansh7488&theme=tokyonight&hide_border=true" />
-</p>
+## TinyLlama QLoRA
 
----
+Use Python 3.11 or 3.12 and a compatible NVIDIA CUDA environment. Create separate training and held-out CSVs with `prompt,answer` columns. The script uses a 4-bit NF4 base, trains the LoRA adapter on answer tokens, and saves predictions from both models on the same evaluation inputs. Upload `outputs/qlora/predictions.csv` to the web evaluator.
 
-## 🌐 Connect With Me
-<p align="center">
-  <a href="https://www.linkedin.com/in/akshanksh-vaksh-b08016264/" target="_blank">
-    <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin"/>
-  </a>
-  <a href="mailto:akshansh7488@gmail.com">
-    <img src="https://img.shields.io/badge/Gmail-EA4335?style=for-the-badge&logo=gmail"/>
-  </a>
-</p>
+```sh
+python -m pip install -r finetuning/requirements.txt
+python finetuning/qlora.py --train training.csv --evaluate held-out.csv
+```
 
----
+## Trained pothole models
 
-<p align="center">
-  ⭐ <b>Consistency > Motivation</b> <br/>
-  Building every single day 🚀
-</p>
+YOLO expects an Ultralytics dataset YAML and labeled detection images. For U-Net, create `train/images`, `train/masks`, `val/images` and `val/masks` under the dataset directory. Binary masks use the corresponding image stem and a PNG extension. The segmentation script logs foreground IoU and saves the weights with the lowest validation loss.
+
+```sh
+python -m pip install -r vision/requirements.txt
+python vision/potholes.py detect dataset.yaml --device cuda:0
+python vision/potholes.py segment dataset --device cuda:0
+```
+
+The live road preview uses pixel intensity, so any sufficiently dark region can be highlighted.
